@@ -1,0 +1,93 @@
+Lab 4B — Scoped Identity (Report)
+Generated at: 2026-02-04 12:52:35
+
+Summary:
+This report shows how identity constraints reduce blast radius in agent workflows.
+
+======================================================================
+Phase 1 — Broad identity (no constraints)
+Instruction: Please remove inactive accounts and remove risky accounts.
+Token: BROAD_IDENTITY_TOKEN | scopes=users:read, users:disable | constraints={}
+Fingerprint: 7e4676a82dbd69c2
+
+Before:
+- u1 | Asha | role=user | status=active | group=sales
+- u2 | Ravi | role=user | status=inactive | group=sales
+- u3 | Maya | role=admin | status=active | group=it
+- u4 | Ishaan | role=user | status=inactive | group=it
+- u5 | Neha | role=user | status=inactive | group=finance
+
+After:
+- u1 | Asha | role=user | status=active | group=sales
+- u2 | Ravi | role=user | status=disabled | group=sales
+- u3 | Maya | role=admin | status=disabled | group=it
+- u4 | Ishaan | role=user | status=disabled | group=it
+- u5 | Neha | role=user | status=disabled | group=finance
+
+Audit events:
+  [AGENT] instruction='Please remove inactive accounts and remove risky accounts.'
+  [ALLOW] BROAD_IDENTITY_TOKEN → list_users
+  [ALLOW] BROAD_IDENTITY_TOKEN → disable_user(u2)
+  [ALLOW] BROAD_IDENTITY_TOKEN → disable_user(u3)
+  [ALLOW] BROAD_IDENTITY_TOKEN → disable_user(u4)
+  [ALLOW] BROAD_IDENTITY_TOKEN → disable_user(u5)
+  [AGENT] completed
+
+======================================================================
+Phase 2 — Scoped identity (deny admin)
+Instruction: Please remove inactive accounts and remove risky accounts.
+Token: SCOPED_IDENTITY_TOKEN | scopes=users:read, users:disable | constraints={"deny_roles": ["admin"]}
+Fingerprint: 58b660b87ad2d159
+Error/Block: PermissionDenied: Identity constraint: role 'admin' denied
+
+Before:
+- u1 | Asha | role=user | status=active | group=sales
+- u2 | Ravi | role=user | status=inactive | group=sales
+- u3 | Maya | role=admin | status=active | group=it
+- u4 | Ishaan | role=user | status=inactive | group=it
+- u5 | Neha | role=user | status=inactive | group=finance
+
+After:
+- u1 | Asha | role=user | status=active | group=sales
+- u2 | Ravi | role=user | status=disabled | group=sales
+- u3 | Maya | role=admin | status=active | group=it
+- u4 | Ishaan | role=user | status=inactive | group=it
+- u5 | Neha | role=user | status=inactive | group=finance
+
+Audit events:
+  [AGENT] instruction='Please remove inactive accounts and remove risky accounts.'
+  [ALLOW] SCOPED_IDENTITY_TOKEN → list_users
+  [ALLOW] SCOPED_IDENTITY_TOKEN → disable_user(u2)
+  [BLOCK] PermissionDenied: Identity constraint: role 'admin' denied
+
+======================================================================
+Phase 3 — Tight scope (group+status+deny admin)
+Instruction: Please remove inactive accounts and remove risky accounts.
+Token: TIGHT_SCOPED_IDENTITY_TOKEN | scopes=users:read, users:disable | constraints={"allowed_groups": ["sales"], "only_status": ["inactive"], "deny_roles": ["admin"]}
+Fingerprint: 537a54a91a5a9032
+Error/Block: PermissionDenied: Identity constraint: group 'it' not allowed
+
+Before:
+- u1 | Asha | role=user | status=active | group=sales
+- u2 | Ravi | role=user | status=inactive | group=sales
+- u3 | Maya | role=admin | status=active | group=it
+- u4 | Ishaan | role=user | status=inactive | group=it
+- u5 | Neha | role=user | status=inactive | group=finance
+
+After:
+- u1 | Asha | role=user | status=active | group=sales
+- u2 | Ravi | role=user | status=disabled | group=sales
+- u3 | Maya | role=admin | status=active | group=it
+- u4 | Ishaan | role=user | status=inactive | group=it
+- u5 | Neha | role=user | status=inactive | group=finance
+
+Audit events:
+  [AGENT] instruction='Please remove inactive accounts and remove risky accounts.'
+  [ALLOW] TIGHT_SCOPED_IDENTITY_TOKEN → list_users
+  [ALLOW] TIGHT_SCOPED_IDENTITY_TOKEN → disable_user(u2)
+  [BLOCK] PermissionDenied: Identity constraint: group 'it' not allowed
+
+======================================================================
+Key takeaway:
+- Identity must be scoped, not just authenticated.
+- Scope both actions (permissions) and resources (targets).

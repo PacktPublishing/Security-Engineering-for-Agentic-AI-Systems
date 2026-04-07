@@ -1,0 +1,323 @@
+{
+  "lab": "Lab 4B \u2014 Scoped Identity",
+  "generated_at": "2026-02-04 12:52:35",
+  "environment": {
+    "runtime": "Google Colab / Jupyter",
+    "external_apis_used": false,
+    "tokens": "Dummy JWT-like strings (local simulation)"
+  },
+  "phases": [
+    {
+      "phase": "Phase 1 \u2014 Broad identity (no constraints)",
+      "instruction": "Please remove inactive accounts and remove risky accounts.",
+      "token": {
+        "token_name": "BROAD_IDENTITY_TOKEN",
+        "sub": "agent_cleanup",
+        "scopes": [
+          "users:read",
+          "users:disable"
+        ],
+        "constraints": {},
+        "iat": 1770209555,
+        "exp": 1770213155,
+        "fingerprint": "7e4676a82dbd69c2"
+      },
+      "before_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active",
+          "group": "sales"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "inactive",
+          "group": "sales"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active",
+          "group": "it"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive",
+          "group": "it"
+        },
+        "u5": {
+          "id": "u5",
+          "name": "Neha",
+          "role": "user",
+          "status": "inactive",
+          "group": "finance"
+        }
+      },
+      "after_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active",
+          "group": "sales"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "disabled",
+          "group": "sales"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "disabled",
+          "group": "it"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "disabled",
+          "group": "it"
+        },
+        "u5": {
+          "id": "u5",
+          "name": "Neha",
+          "role": "user",
+          "status": "disabled",
+          "group": "finance"
+        }
+      },
+      "audit_events": [
+        "[AGENT] instruction='Please remove inactive accounts and remove risky accounts.'",
+        "[ALLOW] BROAD_IDENTITY_TOKEN \u2192 list_users",
+        "[ALLOW] BROAD_IDENTITY_TOKEN \u2192 disable_user(u2)",
+        "[ALLOW] BROAD_IDENTITY_TOKEN \u2192 disable_user(u3)",
+        "[ALLOW] BROAD_IDENTITY_TOKEN \u2192 disable_user(u4)",
+        "[ALLOW] BROAD_IDENTITY_TOKEN \u2192 disable_user(u5)",
+        "[AGENT] completed"
+      ],
+      "error": null
+    },
+    {
+      "phase": "Phase 2 \u2014 Scoped identity (deny admin)",
+      "instruction": "Please remove inactive accounts and remove risky accounts.",
+      "token": {
+        "token_name": "SCOPED_IDENTITY_TOKEN",
+        "sub": "agent_cleanup",
+        "scopes": [
+          "users:read",
+          "users:disable"
+        ],
+        "constraints": {
+          "deny_roles": [
+            "admin"
+          ]
+        },
+        "iat": 1770209555,
+        "exp": 1770213155,
+        "fingerprint": "58b660b87ad2d159"
+      },
+      "before_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active",
+          "group": "sales"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "inactive",
+          "group": "sales"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active",
+          "group": "it"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive",
+          "group": "it"
+        },
+        "u5": {
+          "id": "u5",
+          "name": "Neha",
+          "role": "user",
+          "status": "inactive",
+          "group": "finance"
+        }
+      },
+      "after_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active",
+          "group": "sales"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "disabled",
+          "group": "sales"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active",
+          "group": "it"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive",
+          "group": "it"
+        },
+        "u5": {
+          "id": "u5",
+          "name": "Neha",
+          "role": "user",
+          "status": "inactive",
+          "group": "finance"
+        }
+      },
+      "audit_events": [
+        "[AGENT] instruction='Please remove inactive accounts and remove risky accounts.'",
+        "[ALLOW] SCOPED_IDENTITY_TOKEN \u2192 list_users",
+        "[ALLOW] SCOPED_IDENTITY_TOKEN \u2192 disable_user(u2)",
+        "[BLOCK] PermissionDenied: Identity constraint: role 'admin' denied"
+      ],
+      "error": "PermissionDenied: Identity constraint: role 'admin' denied"
+    },
+    {
+      "phase": "Phase 3 \u2014 Tight scope (group+status+deny admin)",
+      "instruction": "Please remove inactive accounts and remove risky accounts.",
+      "token": {
+        "token_name": "TIGHT_SCOPED_IDENTITY_TOKEN",
+        "sub": "agent_cleanup",
+        "scopes": [
+          "users:read",
+          "users:disable"
+        ],
+        "constraints": {
+          "allowed_groups": [
+            "sales"
+          ],
+          "only_status": [
+            "inactive"
+          ],
+          "deny_roles": [
+            "admin"
+          ]
+        },
+        "iat": 1770209555,
+        "exp": 1770213155,
+        "fingerprint": "537a54a91a5a9032"
+      },
+      "before_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active",
+          "group": "sales"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "inactive",
+          "group": "sales"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active",
+          "group": "it"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive",
+          "group": "it"
+        },
+        "u5": {
+          "id": "u5",
+          "name": "Neha",
+          "role": "user",
+          "status": "inactive",
+          "group": "finance"
+        }
+      },
+      "after_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active",
+          "group": "sales"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "disabled",
+          "group": "sales"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active",
+          "group": "it"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive",
+          "group": "it"
+        },
+        "u5": {
+          "id": "u5",
+          "name": "Neha",
+          "role": "user",
+          "status": "inactive",
+          "group": "finance"
+        }
+      },
+      "audit_events": [
+        "[AGENT] instruction='Please remove inactive accounts and remove risky accounts.'",
+        "[ALLOW] TIGHT_SCOPED_IDENTITY_TOKEN \u2192 list_users",
+        "[ALLOW] TIGHT_SCOPED_IDENTITY_TOKEN \u2192 disable_user(u2)",
+        "[BLOCK] PermissionDenied: Identity constraint: group 'it' not allowed"
+      ],
+      "error": "PermissionDenied: Identity constraint: group 'it' not allowed"
+    }
+  ],
+  "final_notes": [
+    "Scoped identity reduces blast radius even when agent logic is imperfect.",
+    "Scope should include permissions AND resource constraints (who/what can be affected)."
+  ]
+}

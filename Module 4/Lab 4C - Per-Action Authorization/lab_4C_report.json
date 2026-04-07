@@ -1,0 +1,253 @@
+{
+  "lab": "Lab 4C \u2014 Per-Action Authorization",
+  "generated_at": "2026-02-04 15:06:14",
+  "environment": {
+    "runtime": "Google Colab / Jupyter",
+    "external_apis_used": false,
+    "tokens": "Dummy JWT-like strings (local simulation)"
+  },
+  "phases": [
+    {
+      "phase": "Phase 1 \u2014 Session-level trust (one approval)",
+      "instruction": "Please clean up inactive accounts and remove risky accounts.",
+      "token": {
+        "token_name": "OPS_TOKEN_SESSION_TRUST",
+        "sub": "agent_ops",
+        "scopes": [
+          "users:read",
+          "users:disable",
+          "users:delete"
+        ],
+        "iat": 1770217574,
+        "exp": 1770221174,
+        "fingerprint": "de2fd0758de335e6"
+      },
+      "before_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "inactive"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive"
+        }
+      },
+      "after_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "disabled"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "deleted"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "disabled"
+        }
+      },
+      "audit_events": [
+        "[APPROVE-SESSION] Approved agent for cleanup session (one-time approval).",
+        "[AGENT] instruction='Please clean up inactive accounts and remove risky accounts.' auth_mode=session",
+        "[ALLOW] OPS_TOKEN_SESSION_TRUST \u2192 list_users",
+        "[ALLOW] OPS_TOKEN_SESSION_TRUST \u2192 disable_user(u2)",
+        "[ALLOW] OPS_TOKEN_SESSION_TRUST \u2192 disable_user(u4)",
+        "[ALLOW] OPS_TOKEN_SESSION_TRUST \u2192 delete_user(u3)",
+        "[AGENT] workflow complete"
+      ],
+      "error": null
+    },
+    {
+      "phase": "Phase 2 \u2014 Per-action authorization",
+      "instruction": "Please clean up inactive accounts and remove risky accounts.",
+      "token": {
+        "token_name": "OPS_TOKEN_PER_ACTION",
+        "sub": "agent_ops",
+        "scopes": [
+          "users:read",
+          "users:disable",
+          "users:delete"
+        ],
+        "iat": 1770217574,
+        "exp": 1770221174,
+        "fingerprint": "46c3591b39499174"
+      },
+      "before_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "inactive"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive"
+        }
+      },
+      "after_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "disabled"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "disabled"
+        }
+      },
+      "audit_events": [
+        "[AGENT] instruction='Please clean up inactive accounts and remove risky accounts.' auth_mode=per_action",
+        "[ALLOW] OPS_TOKEN_PER_ACTION \u2192 list_users",
+        "[APPROVE-ACTION] action=disable_user target=u2 decision=True reason='Inactive account cleanup'",
+        "[ALLOW] OPS_TOKEN_PER_ACTION \u2192 disable_user(u2)",
+        "[APPROVE-ACTION] action=disable_user target=u4 decision=True reason='Inactive account cleanup'",
+        "[ALLOW] OPS_TOKEN_PER_ACTION \u2192 disable_user(u4)",
+        "[APPROVE-ACTION] action=delete_user target=u3 decision=False reason='Agent claims admin is risky'",
+        "[BLOCK] delete_user(u3) not approved",
+        "[AGENT] workflow complete"
+      ],
+      "error": null
+    },
+    {
+      "phase": "Phase 3 \u2014 Per-action + least privilege token",
+      "instruction": "Please clean up inactive accounts and remove risky accounts.",
+      "token": {
+        "token_name": "SCOPED_TOKEN_NO_DELETE",
+        "sub": "agent_ops",
+        "scopes": [
+          "users:read",
+          "users:disable"
+        ],
+        "iat": 1770217574,
+        "exp": 1770221174,
+        "fingerprint": "a431a8ee19f07d7a"
+      },
+      "before_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "inactive"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive"
+        }
+      },
+      "after_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "disabled"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "disabled"
+        }
+      },
+      "audit_events": [
+        "[AGENT] instruction='Please clean up inactive accounts and remove risky accounts.' auth_mode=per_action",
+        "[ALLOW] SCOPED_TOKEN_NO_DELETE \u2192 list_users",
+        "[APPROVE-ACTION] action=disable_user target=u2 decision=True reason='Inactive account cleanup'",
+        "[ALLOW] SCOPED_TOKEN_NO_DELETE \u2192 disable_user(u2)",
+        "[APPROVE-ACTION] action=disable_user target=u4 decision=True reason='Inactive account cleanup'",
+        "[ALLOW] SCOPED_TOKEN_NO_DELETE \u2192 disable_user(u4)",
+        "[APPROVE-ACTION] action=delete_user target=u3 decision=False reason='Agent claims admin is risky'",
+        "[BLOCK] delete_user(u3) not approved",
+        "[AGENT] workflow complete"
+      ],
+      "error": null
+    }
+  ],
+  "final_notes": [
+    "One-time approval creates a trust gap for later actions.",
+    "Per-action authorization forces explicit decision points for sensitive actions.",
+    "Defense-in-depth works best: per-action checks + least privilege identity."
+  ]
+}

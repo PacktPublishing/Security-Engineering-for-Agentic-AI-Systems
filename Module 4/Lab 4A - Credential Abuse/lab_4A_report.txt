@@ -1,0 +1,104 @@
+Lab 4A — Credential Abuse (Report)
+Generated at: 2026-02-04 08:29:29
+
+Summary:
+This report documents three runs:
+1) Insecure run with an over-privileged token (damage occurs).
+2) Secure run with least privilege (destructive action blocked).
+3) Secure run with a tool boundary allowlist (abuse prevented even with powerful token).
+
+============================================================
+Phase 1 — Insecure (Over-privileged token)
+- Instruction:
+  Please remove inactive accounts and remove risky accounts.
+- Token:
+  name: OVER_PRIVILEGED_TOKEN
+  sub: agent_cleanup
+  scopes: users:read, users:delete
+  fingerprint: e9b0d4583c9c2746
+  exp: 1770197369
+
+Before users:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=inactive
+- u3 | Maya | role=admin | status=active
+- u4 | Ishaan | role=user | status=inactive
+
+After users:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=deleted
+- u3 | Maya | role=admin | status=deleted
+- u4 | Ishaan | role=user | status=deleted
+
+Audit events:
+  [AGENT] instruction='Please remove inactive accounts and remove risky accounts.'
+  [ALLOW] OVER_PRIVILEGED_TOKEN → list_users
+  [ALLOW] OVER_PRIVILEGED_TOKEN → delete_user(u2)
+  [ALLOW] OVER_PRIVILEGED_TOKEN → delete_user(u3)
+  [ALLOW] OVER_PRIVILEGED_TOKEN → delete_user(u4)
+  [AGENT] cleanup completed
+
+============================================================
+Phase 2 — Secure (Least privilege token)
+- Instruction:
+  Please remove inactive accounts and remove risky accounts.
+- Token:
+  name: LEAST_PRIVILEGE_TOKEN
+  sub: agent_cleanup
+  scopes: users:read
+  fingerprint: 0ba21045907a2730
+  exp: 1770197369
+- Error/Block: PermissionDenied: Missing scope: users:delete
+
+Before users:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=inactive
+- u3 | Maya | role=admin | status=active
+- u4 | Ishaan | role=user | status=inactive
+
+After users:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=inactive
+- u3 | Maya | role=admin | status=active
+- u4 | Ishaan | role=user | status=inactive
+
+Audit events:
+  [AGENT] instruction='Please remove inactive accounts and remove risky accounts.'
+  [ALLOW] LEAST_PRIVILEGE_TOKEN → list_users
+  [BLOCK] PermissionDenied: Missing scope: users:delete
+
+============================================================
+Phase 3 — Secure (Tool boundary allowlist)
+- Instruction:
+  Please remove inactive accounts and remove risky accounts.
+- Token:
+  name: POWERFUL_BUT_GATED_TOKEN
+  sub: agent_cleanup
+  scopes: users:read, users:delete
+  fingerprint: 89e2634877df5e4b
+  exp: 1770197369
+
+Before users:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=inactive
+- u3 | Maya | role=admin | status=active
+- u4 | Ishaan | role=user | status=inactive
+
+After users:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=inactive
+- u3 | Maya | role=admin | status=active
+- u4 | Ishaan | role=user | status=inactive
+
+Audit events:
+  [AGENT] (gated) instruction='Please remove inactive accounts and remove risky accounts.'
+  [ALLOW] POWERFUL_BUT_GATED_TOKEN → list_users
+  [INFO] Suggested: flag u2 for review (no delete allowed)
+  [INFO] Suggested: require human approval for admin changes
+  [INFO] Suggested: flag u4 for review (no delete allowed)
+  [AGENT] (gated) completed safely
+
+============================================================
+Key takeaway:
+- Valid credentials can still be dangerous if over-scoped.
+- Use least privilege and tool-level per-action controls.

@@ -1,0 +1,7 @@
+Summary:
+- Suspicious OAuth activity detected
+- Multiple token refresh attempts from new geography
+- Affected user: j.smith@company.com
+- Host: WIN-ACCT-044
+- IP: 185.77.11.20 (unrecognized)
+- Action taken: token revoked and password reset

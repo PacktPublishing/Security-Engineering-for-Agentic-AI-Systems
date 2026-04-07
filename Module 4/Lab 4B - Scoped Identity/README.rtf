@@ -1,0 +1,31 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2639
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 ## Lab 4B - Scoped Identity\
+\
+### Overview\
+This lab demonstrates scoped identity in agent workflows. The goal is to reduce blast radius by limiting what an identity can do and which resources it can affect.\
+\
+### What this lab demonstrates\
+- Broad identities allow agents to impact too many resources\
+- Scoped identities enforce boundaries even when agent logic is imperfect\
+- Best practice is to scope both actions (permissions) and resources (targets)\
+\
+### Environment & setup\
+- Google Colab / Jupyter\
+- Pure Python (no external APIs)\
+- Dummy JWT-like tokens with scopes and identity constraints (group/status/role)\
+\
+### Steps performed\
+1. Run with a broad identity and observe wide impact\
+2. Run with a scoped identity that denies admin targets\
+3. Run with tight scoping (group + status + deny admin)\
+4. Download the report files and review the audit trail\
+\
+### Key security takeaway\
+Identity must be scoped, not just authenticated. Scope both the allowed actions and the allowed resources to reduce blast radius in agentic systems.\
+}

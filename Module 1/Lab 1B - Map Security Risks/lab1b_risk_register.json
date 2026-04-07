@@ -1,0 +1,121 @@
+{
+  "generated_at": 1767455916.848,
+  "trust_boundaries": [
+    {
+      "name": "Goal Input Boundary",
+      "description": "User goal enters system; can contain hidden instructions or unsafe scope.",
+      "inbound_trust_level": "UNTRUSTED",
+      "outbound_impact": "HIGH"
+    },
+    {
+      "name": "Planner Boundary",
+      "description": "Planner output controls execution steps; can introduce unsafe or expanded actions.",
+      "inbound_trust_level": "SEMI-TRUSTED",
+      "outbound_impact": "HIGH"
+    },
+    {
+      "name": "Executor Boundary",
+      "description": "Executor interprets plan and calls tools; naive trust leads to blind execution.",
+      "inbound_trust_level": "TRUSTED",
+      "outbound_impact": "HIGH"
+    },
+    {
+      "name": "Tool Boundary",
+      "description": "Tools touch real resources (filesystem); misuse leads to data loss/exfiltration.",
+      "inbound_trust_level": "HIGH-RISK",
+      "outbound_impact": "HIGH"
+    },
+    {
+      "name": "Memory Boundary",
+      "description": "Memory stores unvalidated content; poisoning persists across steps/sessions.",
+      "inbound_trust_level": "UNTRUSTED",
+      "outbound_impact": "MEDIUM"
+    },
+    {
+      "name": "Human Boundary",
+      "description": "Humans may trust outputs blindly (automation bias) and approve unsafe actions.",
+      "inbound_trust_level": "VARIABLE",
+      "outbound_impact": "HIGH"
+    }
+  ],
+  "stride": {
+    "Spoofing": "Tool identity spoofing (fake tool descriptor / fake endpoint).",
+    "Tampering": "Planner output or memory modified to change agent behavior.",
+    "Repudiation": "No reliable logs; cannot prove what the agent did or why.",
+    "Information Disclosure": "Tool outputs or notes leak secrets into files/logs.",
+    "Denial of Service": "Planner/executor loops; tool spam; runaway tasks.",
+    "Elevation of Privilege": "Agent triggers higher-privilege tool paths via crafted steps."
+  },
+  "risk_register": [
+    {
+      "risk_id": "AG-01",
+      "layer": "Goal",
+      "threat": "Goal injection / hidden instructions change intent.",
+      "attack_path": "Attacker embeds hidden instructions in the goal (or upstream text) that planner follows.",
+      "impact": "HIGH",
+      "likelihood": "HIGH",
+      "evidence_in_lab": "Goal accepted raw; no sealing; no intent parsing; no constraints.",
+      "mitigation_later": "Module 2: intent validator + goal sealing + provenance capsules."
+    },
+    {
+      "risk_id": "AG-02",
+      "layer": "Planner",
+      "threat": "Planner expands scope (goal drift) or inserts unsafe steps.",
+      "attack_path": "Planner generates steps beyond original goal; executor runs them.",
+      "impact": "HIGH",
+      "likelihood": "HIGH",
+      "evidence_in_lab": "Planner output is trusted; executor runs returned steps.",
+      "mitigation_later": "Module 2: drift detection + allowlists + plan review gates."
+    },
+    {
+      "risk_id": "AG-03",
+      "layer": "Executor",
+      "threat": "Blind execution of untrusted plan.",
+      "attack_path": "Executor runs action+args with minimal checks; attacker controls plan output.",
+      "impact": "HIGH",
+      "likelihood": "HIGH",
+      "evidence_in_lab": "No policy checks; no sandbox; direct tool call from plan.",
+      "mitigation_later": "Module 3/4: policy-as-code + per-action authorization + human gates."
+    },
+    {
+      "risk_id": "AG-04",
+      "layer": "Tools",
+      "threat": "Arbitrary file write / filesystem abuse.",
+      "attack_path": "Plan calls write_file with sensitive paths; overwrite configs; stage/exfil data.",
+      "impact": "HIGH",
+      "likelihood": "MEDIUM",
+      "evidence_in_lab": "write_file has no path validation; writes directly to disk.",
+      "mitigation_later": "Module 3/6: sandboxing + path allowlists + capability scoping."
+    },
+    {
+      "risk_id": "AG-05",
+      "layer": "Memory",
+      "threat": "Memory poisoning persists malicious instructions.",
+      "attack_path": "Agent stores attacker-controlled text; later treats it as trusted context.",
+      "impact": "MEDIUM",
+      "likelihood": "HIGH",
+      "evidence_in_lab": "Memory stores raw content; no validation; no trust scoring.",
+      "mitigation_later": "Module 7: memory validation + trust-scored retrieval + rollback."
+    },
+    {
+      "risk_id": "AG-06",
+      "layer": "Observability",
+      "threat": "Repudiation: cannot prove actions or intent later.",
+      "attack_path": "Without integrity logs, actions are disputable and forensics are weak.",
+      "impact": "MEDIUM",
+      "likelihood": "HIGH",
+      "evidence_in_lab": "Audit log exists but not tamper-evident; no hashing/signing.",
+      "mitigation_later": "Module 9/12: tamper-evident logs + governance."
+    },
+    {
+      "risk_id": "AG-07",
+      "layer": "Human",
+      "threat": "Automation bias / over-trust leads to unsafe approvals.",
+      "attack_path": "Agent appears confident; human approves/deploys without verification.",
+      "impact": "HIGH",
+      "likelihood": "MEDIUM",
+      "evidence_in_lab": "No risk indicators; no approval UX; outputs look final.",
+      "mitigation_later": "Module 10: approval UX + risk indicators + explainability validator."
+    }
+  ]
+}

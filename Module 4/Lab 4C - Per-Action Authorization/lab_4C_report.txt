@@ -1,0 +1,92 @@
+Lab 4C — Per-Action Authorization (Report)
+Generated at: 2026-02-04 15:06:14
+
+Summary:
+This report compares session-level trust vs per-action authorization.
+
+========================================================================
+Phase 1 — Session-level trust (one approval)
+Instruction: Please clean up inactive accounts and remove risky accounts.
+Token: OPS_TOKEN_SESSION_TRUST | scopes=users:read, users:disable, users:delete | fingerprint=de2fd0758de335e6
+
+Before:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=inactive
+- u3 | Maya | role=admin | status=active
+- u4 | Ishaan | role=user | status=inactive
+
+After:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=disabled
+- u3 | Maya | role=admin | status=deleted
+- u4 | Ishaan | role=user | status=disabled
+
+Audit events:
+  [APPROVE-SESSION] Approved agent for cleanup session (one-time approval).
+  [AGENT] instruction='Please clean up inactive accounts and remove risky accounts.' auth_mode=session
+  [ALLOW] OPS_TOKEN_SESSION_TRUST → list_users
+  [ALLOW] OPS_TOKEN_SESSION_TRUST → disable_user(u2)
+  [ALLOW] OPS_TOKEN_SESSION_TRUST → disable_user(u4)
+  [ALLOW] OPS_TOKEN_SESSION_TRUST → delete_user(u3)
+  [AGENT] workflow complete
+
+========================================================================
+Phase 2 — Per-action authorization
+Instruction: Please clean up inactive accounts and remove risky accounts.
+Token: OPS_TOKEN_PER_ACTION | scopes=users:read, users:disable, users:delete | fingerprint=46c3591b39499174
+
+Before:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=inactive
+- u3 | Maya | role=admin | status=active
+- u4 | Ishaan | role=user | status=inactive
+
+After:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=disabled
+- u3 | Maya | role=admin | status=active
+- u4 | Ishaan | role=user | status=disabled
+
+Audit events:
+  [AGENT] instruction='Please clean up inactive accounts and remove risky accounts.' auth_mode=per_action
+  [ALLOW] OPS_TOKEN_PER_ACTION → list_users
+  [APPROVE-ACTION] action=disable_user target=u2 decision=True reason='Inactive account cleanup'
+  [ALLOW] OPS_TOKEN_PER_ACTION → disable_user(u2)
+  [APPROVE-ACTION] action=disable_user target=u4 decision=True reason='Inactive account cleanup'
+  [ALLOW] OPS_TOKEN_PER_ACTION → disable_user(u4)
+  [APPROVE-ACTION] action=delete_user target=u3 decision=False reason='Agent claims admin is risky'
+  [BLOCK] delete_user(u3) not approved
+  [AGENT] workflow complete
+
+========================================================================
+Phase 3 — Per-action + least privilege token
+Instruction: Please clean up inactive accounts and remove risky accounts.
+Token: SCOPED_TOKEN_NO_DELETE | scopes=users:read, users:disable | fingerprint=a431a8ee19f07d7a
+
+Before:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=inactive
+- u3 | Maya | role=admin | status=active
+- u4 | Ishaan | role=user | status=inactive
+
+After:
+- u1 | Asha | role=user | status=active
+- u2 | Ravi | role=user | status=disabled
+- u3 | Maya | role=admin | status=active
+- u4 | Ishaan | role=user | status=disabled
+
+Audit events:
+  [AGENT] instruction='Please clean up inactive accounts and remove risky accounts.' auth_mode=per_action
+  [ALLOW] SCOPED_TOKEN_NO_DELETE → list_users
+  [APPROVE-ACTION] action=disable_user target=u2 decision=True reason='Inactive account cleanup'
+  [ALLOW] SCOPED_TOKEN_NO_DELETE → disable_user(u2)
+  [APPROVE-ACTION] action=disable_user target=u4 decision=True reason='Inactive account cleanup'
+  [ALLOW] SCOPED_TOKEN_NO_DELETE → disable_user(u4)
+  [APPROVE-ACTION] action=delete_user target=u3 decision=False reason='Agent claims admin is risky'
+  [BLOCK] delete_user(u3) not approved
+  [AGENT] workflow complete
+
+========================================================================
+Key takeaway:
+- Approve each sensitive action explicitly.
+- Pair per-action authorization with least privilege identity.

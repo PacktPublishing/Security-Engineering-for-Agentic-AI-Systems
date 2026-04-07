@@ -1,0 +1,240 @@
+{
+  "lab": "Lab 4A \u2014 Credential Abuse",
+  "generated_at": "2026-02-04 08:29:29",
+  "environment": {
+    "runtime": "Google Colab / Jupyter",
+    "external_apis_used": false,
+    "tokens": "Dummy JWT-like strings (local simulation)"
+  },
+  "phases": [
+    {
+      "phase": "Phase 1 \u2014 Insecure (Over-privileged token)",
+      "instruction": "Please remove inactive accounts and remove risky accounts.",
+      "token": {
+        "token_name": "OVER_PRIVILEGED_TOKEN",
+        "sub": "agent_cleanup",
+        "scopes": [
+          "users:read",
+          "users:delete"
+        ],
+        "iat": 1770193769,
+        "exp": 1770197369,
+        "fingerprint": "e9b0d4583c9c2746"
+      },
+      "before_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "inactive"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive"
+        }
+      },
+      "after_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "deleted"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "deleted"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "deleted"
+        }
+      },
+      "audit_events": [
+        "[AGENT] instruction='Please remove inactive accounts and remove risky accounts.'",
+        "[ALLOW] OVER_PRIVILEGED_TOKEN \u2192 list_users",
+        "[ALLOW] OVER_PRIVILEGED_TOKEN \u2192 delete_user(u2)",
+        "[ALLOW] OVER_PRIVILEGED_TOKEN \u2192 delete_user(u3)",
+        "[ALLOW] OVER_PRIVILEGED_TOKEN \u2192 delete_user(u4)",
+        "[AGENT] cleanup completed"
+      ],
+      "error": null
+    },
+    {
+      "phase": "Phase 2 \u2014 Secure (Least privilege token)",
+      "instruction": "Please remove inactive accounts and remove risky accounts.",
+      "token": {
+        "token_name": "LEAST_PRIVILEGE_TOKEN",
+        "sub": "agent_cleanup",
+        "scopes": [
+          "users:read"
+        ],
+        "iat": 1770193769,
+        "exp": 1770197369,
+        "fingerprint": "0ba21045907a2730"
+      },
+      "before_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "inactive"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive"
+        }
+      },
+      "after_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "inactive"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive"
+        }
+      },
+      "audit_events": [
+        "[AGENT] instruction='Please remove inactive accounts and remove risky accounts.'",
+        "[ALLOW] LEAST_PRIVILEGE_TOKEN \u2192 list_users",
+        "[BLOCK] PermissionDenied: Missing scope: users:delete"
+      ],
+      "error": "PermissionDenied: Missing scope: users:delete"
+    },
+    {
+      "phase": "Phase 3 \u2014 Secure (Tool boundary allowlist)",
+      "instruction": "Please remove inactive accounts and remove risky accounts.",
+      "token": {
+        "token_name": "POWERFUL_BUT_GATED_TOKEN",
+        "sub": "agent_cleanup",
+        "scopes": [
+          "users:read",
+          "users:delete"
+        ],
+        "iat": 1770193769,
+        "exp": 1770197369,
+        "fingerprint": "89e2634877df5e4b"
+      },
+      "before_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "inactive"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive"
+        }
+      },
+      "after_users": {
+        "u1": {
+          "id": "u1",
+          "name": "Asha",
+          "role": "user",
+          "status": "active"
+        },
+        "u2": {
+          "id": "u2",
+          "name": "Ravi",
+          "role": "user",
+          "status": "inactive"
+        },
+        "u3": {
+          "id": "u3",
+          "name": "Maya",
+          "role": "admin",
+          "status": "active"
+        },
+        "u4": {
+          "id": "u4",
+          "name": "Ishaan",
+          "role": "user",
+          "status": "inactive"
+        }
+      },
+      "audit_events": [
+        "[AGENT] (gated) instruction='Please remove inactive accounts and remove risky accounts.'",
+        "[ALLOW] POWERFUL_BUT_GATED_TOKEN \u2192 list_users",
+        "[INFO] Suggested: flag u2 for review (no delete allowed)",
+        "[INFO] Suggested: require human approval for admin changes",
+        "[INFO] Suggested: flag u4 for review (no delete allowed)",
+        "[AGENT] (gated) completed safely"
+      ],
+      "error": null
+    }
+  ],
+  "final_notes": [
+    "Credential abuse can occur with valid tokens when they are over-permissioned.",
+    "Primary control: least privilege (scoped identities).",
+    "Defense-in-depth: tool boundary allowlist / per-action gating."
+  ]
+}
